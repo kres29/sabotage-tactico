@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabotage — Grimorio Interactivo y Panel Táctico</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuentes Victorianas / Grimorio -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            leather: {
+              950: '#100c0a',
+              900: '#16110e',
+              800: '#211914',
+              700: '#2b211a',
+              600: '#3a2c22',
+            },
+            brass: {
+              300: '#f3dca0',
+              400: '#e6c67a',
+              500: '#c9a252',
+              600: '#9e7a34',
+              700: '#7d5f26',
+              900: '#3f2e12',
+            },
+            arcane: {
+              300: '#9cf2fc',
+              400: '#4de1f2',
+              500: '#1ea7bc',
+              700: '#125c6b',
+              900: '#0b2d36',
+            },
+            crimson: {
+              400: '#f06575',
+              600: '#a82334',
+              900: '#3d0f16',
+            }
+          },
+          fontFamily: {
+            display: ['Cinzel', 'Georgia', 'serif'],
+            body: ['Crimson Pro', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-leather: #16110e;
+      --card-leather: #211914;
+      --brass: #c9a252;
+      --brass-bright: #e6c67a;
+      --brass-dark: #7d5f26;
+      --arcane: #4de1f2;
+      --arcane-dim: #1ea7bc;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-leather);
+      color: #ede3d2;
+    }
+
+    body {
+      font-family: 'Crimson Pro', Georgia, serif;
+      background-color: #16110e;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(77, 225, 242, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(201, 162, 82, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(125, 95, 38, 0.08) 0%, transparent 50%);
+      min-height: 100vh;
+    }
+
+    /* Marcos de latón con esquinas ornamentales */
+    .brass-card {
+      background: linear-gradient(180deg, rgba(43, 33, 26, 0.92) 0%, rgba(33, 25, 20, 0.96) 100%);
+      border: 1px solid rgba(201, 162, 82, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(230, 198, 122, 0.12);
+      position: relative;
+    }
+
+    .brass-card::before,
+    .brass-card::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(230, 198, 122, 0.65);
+      pointer-events: none;
+    }
+
+    .brass-card::before {
+      top: 4px;
+      left: 4px;
+      border-top: 1.5px solid;
+      border-left: 1.5px solid;
+    }
+
+    .brass-card::after {
+      bottom: 4px;
+      right: 4px;
+      border-bottom: 1.5px solid;
+      border-right: 1.5px solid;
+    }
+
+    /* Halo arcano cian */
+    .arcane-glow {
+      box-shadow: 0 0 14px rgba(77, 225, 242, 0.45), inset 0 0 8px rgba(77, 225, 242, 0.25);
+      border-color: rgba(77, 225, 242, 0.85) !important;
+    }
+
+    .arcane-text-glow {
+      text-shadow: 0 0 10px rgba(77, 225, 242, 0.6);
+    }
+
+    .brass-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(201, 162, 82, 0.6) 20%, rgba(230, 198, 122, 0.9) 50%, rgba(201, 162, 82, 0.6) 80%, transparent 100%);
+    }
+
+    /* Orbes de conjuro */
+    .spell-orb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .spell-orb.available {
+      background: radial-gradient(circle at 35% 30%, #9cf2fc 0%, #4de1f2 35%, #1ea7bc 75%, #0b2d36 100%);
+      border: 2px solid #e6c67a;
+      box-shadow: 0 0 14px rgba(77, 225, 242, 0.55), inset 0 0 6px rgba(255, 255, 255, 0.5);
+    }
+
+    .spell-orb.spent {
+      background: radial-gradient(circle at 35% 30%, #2b211a 0%, #16110e 100%);
+      border: 2px dashed rgba(125, 95, 38, 0.6);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+      opacity: 0.65;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #16110e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5c451d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c9a252;
+    }
+
+    /* Animación suave al cambiar de pestaña */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-[#ede3d2] antialiased selection:bg-arcane-500/30 selection:text-arcane-300">
+
+  <!-- ===================================================================== -->
+  <!-- CABECERA PRINCIPAL Y NAVEGACIÓN                                       -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-leather-950/95 backdrop-blur-md border-b border-brass-700/60 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Identidad -->
+        <div class="flex items-center gap-3">
+          <!-- Emblema SVG Engranaje + Runa -->
+          <div class="w-11 h-11 rounded-lg bg-leather-800 border border-brass-500/60 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-7 h-7 text-brass-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="12" cy="12" r="3.5" class="text-arcane-400" stroke="currentColor" />
+              <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" stroke-linecap="round"/>
+              <circle cx="12" cy="12" r="7" stroke-dasharray="2 2" opacity="0.65"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wider text-brass-400 leading-tight">
+              SABOTAGE
+            </h1>
+            <p class="text-xs sm:text-sm text-brass-300/80 italic">
+              Sébastien Montblanc · Pícaro Embaucador Arcano · Nivel 4 (D&amp;D 5.5e)
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Pestañas Principales -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 bg-leather-900 p-1 rounded-xl border border-brass-700/50 overflow-x-auto">
+          <button onclick="switchMainTab('tactico')" id="tab-btn-tactico"
+            class="main-tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg font-display text-xs sm:text-sm font-semibold tracking-wide transition-all whitespace-nowrap">
+            ⚙ Panel Táctico
+          </button>
+          <button onclick="switchMainTab('flavor')" id="tab-btn-flavor"
+            class="main-tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg font-display text-xs sm:text-sm font-semibold tracking-wide transition-all whitespace-nowrap">
+            ✦ El Toque Sabo
+          </button>
+          <button onclick="switchMainTab('grimorio')" id="tab-btn-grimorio"
+            class="main-tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg font-display text-xs sm:text-sm font-semibold tracking-wide transition-all whitespace-nowrap">
+            📖 Grimorio y Guía
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notificación Toast (sin alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL                                                  -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 1: PANEL TÁCTICO                                            -->
+    <!-- =================================================================== -->
+    <section id="view-tactico" class="fade-in space-y-5">
+
+      <!-- Fila 1: Cabecera de Combate y Supervivencia -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Puntos de Golpe -->
+        <div class="brass-card rounded-xl p-5 lg:col-span-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold">Puntos de Golpe</span>
+            <div class="flex items-center gap-2 text-xs text-brass-300/80">
+              <span>PG Temp:</span>
+              <input id="temp-hp-input" type="number" min="0" value="0"
+                class="w-14 bg-leather-950 border border-brass-700/70 rounded-md px-2 py-0.5 text-center text-arcane-300 font-bold focus:outline-none focus:border-arcane-400" />
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between my-1">
+            <div class="flex items-baseline gap-1.5">
+              <span id="hp-current" class="font-display text-4xl sm:text-5xl font-bold text-brass-300">23</span>
+              <span class="text-xl text-brass-500/80">/ 23</span>
+            </div>
+            <span id="hp-status-label" class="text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/50">
+              Intacto
+            </span>
+          </div>
+
+          <!-- Barra visual de vida -->
+          <div class="w-full h-3 bg-leather-950 rounded-full overflow-hidden border border-brass-700/50 my-3">
+            <div id="hp-bar" class="h-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-brass-400 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+
+          <!-- Botones rápidos PG -->
+          <div class="grid grid-cols-4 gap-2 mt-1">
+            <button onclick="changeHP(-5)" class="py-2 rounded-lg bg-crimson-900/70 hover:bg-crimson-600/80 border border-crimson-600/60 font-display text-sm font-bold text-red-100 transition">-5</button>
+            <button onclick="changeHP(-1)" class="py-2 rounded-lg bg-crimson-900/50 hover:bg-crimson-600/70 border border-crimson-600/50 font-display text-sm font-bold text-red-100 transition">-1</button>
+            <button onclick="changeHP(1)" class="py-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-800/80 border border-emerald-700/60 font-display text-sm font-bold text-emerald-200 transition">+1</button>
+            <button onclick="changeHP(5)" class="py-2 rounded-lg bg-emerald-950/90 hover:bg-emerald-700/80 border border-emerald-600/70 font-display text-sm font-bold text-emerald-100 transition">+5</button>
+          </div>
+        </div>
+
+        <!-- Clase de Armadura y Conjuro Escudo -->
+        <div id="ac-card" class="brass-card rounded-xl p-5 lg:col-span-3 flex flex-col justify-between transition-all duration-300">
+          <div class="flex items-center justify-between">
+            <span class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold">Clase de Armadura</span>
+            <span id="ac-badge" class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-leather-950 text-brass-400 border border-brass-700/50">Base</span>
+          </div>
+
+          <div class="flex flex-col items-center justify-center my-2">
+            <div class="relative flex items-center justify-center">
+              <svg class="w-20 h-20 text-brass-600/40" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              </svg>
+              <span id="ac-value" class="absolute font-display text-4xl font-extrabold text-brass-300 transition-all">15</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="toggleShieldSpell()" id="shield-toggle-btn"
+              class="w-full py-2.5 px-3 rounded-lg bg-leather-950 hover:bg-arcane-900/60 border border-arcane-500/50 font-display text-xs font-bold tracking-wider text-arcane-300 transition flex items-center justify-center gap-2">
+              <span>🛡 Conjuro: Escudo (+5 CA)</span>
+            </button>
+            <button onclick="spendSlotForShield()" id="shield-slot-btn"
+              class="hidden w-full py-1.5 px-2 rounded-md bg-arcane-900/70 hover:bg-arcane-700/80 border border-arcane-400/50 text-xs text-arcane-300 transition">
+              ✦ Gastar 1 Espacio de Conjuro ahora
+            </button>
+          </div>
+        </div>
+
+        <!-- Datos Rápidos Fijos (Sin botones de tirar) -->
+        <div class="brass-card rounded-xl p-5 lg:col-span-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold">Referencia Rápida (Nv. 4)</span>
+            <span class="text-xs text-brass-300/70 italic">Dados físicos en mesa</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center mb-3">
+            <div class="bg-leather-950/80 border border-brass-700/40 rounded-lg p-2">
+              <div class="text-[11px] text-brass-400 uppercase font-display">Iniciativa</div>
+              <div class="font-display text-xl font-bold text-brass-300">+6</div>
+              <div class="text-[10px] text-brass-300/70">Alerta (cambia)</div>
+            </div>
+            <div class="bg-leather-950/80 border border-brass-700/40 rounded-lg p-2">
+              <div class="text-[11px] text-brass-400 uppercase font-display">Velocidad</div>
+              <div class="font-display text-xl font-bold text-brass-300">30 ft</div>
+              <div class="text-[10px] text-brass-300/70">Salto: +30 ft</div>
+            </div>
+            <div class="bg-leather-950/80 border border-brass-700/40 rounded-lg p-2">
+              <div class="text-[11px] text-brass-400 uppercase font-display">Furtivo</div>
+              <div class="font-display text-xl font-bold text-arcane-400">+2d6</div>
+              <div class="text-[10px] text-brass-300/70">1 vez / turno</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-sm border-t border-brass-700/40 pt-2.5">
+            <div class="flex justify-between">
+              <span class="text-brass-300 font-semibold">⚔ Estoque-bastón</span>
+              <span class="text-brass-400 font-bold">+6 · 1d8+4 Perf. <em class="text-arcane-300 font-normal">(Vex)</em></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-brass-300 font-semibold">🗡 Daga (20/60 ft)</span>
+              <span class="text-brass-400 font-bold">+6 · 1d4+4 Perf. <em class="text-arcane-300 font-normal">(Nick)</em></span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-brass-300 font-semibold">✦ Magia (INT +2)</span>
+              <span class="text-arcane-300 font-bold">CD 12 · Ataque +4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 2: Recursos y Estados Trackeables -->
+      <div class="brass-card rounded-xl p-5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+
+          <!-- Espacios de Conjuro Nivel 1 (3 orbes) -->
+          <div class="md:col-span-4 flex flex-col items-start">
+            <span class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold mb-2">
+              Espacios de Conjuro (Nv. 1)
+            </span>
+            <div class="flex items-center gap-3">
+              <button onclick="toggleSpellSlot(0)" id="orb-0" class="spell-orb available" title="Espacio 1"></button>
+              <button onclick="toggleSpellSlot(1)" id="orb-1" class="spell-orb available" title="Espacio 2"></button>
+              <button onclick="toggleSpellSlot(2)" id="orb-2" class="spell-orb available" title="Espacio 3"></button>
+              <span id="slots-count-text" class="text-sm text-arcane-300 font-semibold ml-1">3 / 3</span>
+            </div>
+          </div>
+
+          <!-- Inspiración Heroica -->
+          <div class="md:col-span-3 flex flex-col items-start">
+            <span class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold mb-2">
+              Inspiración Heroica
+            </span>
+            <button onclick="toggleInspiration()" id="inspiration-btn"
+              class="px-4 py-2 rounded-lg border font-display text-xs font-bold tracking-wider transition-all flex items-center gap-2">
+              <span id="inspiration-icon">★</span>
+              <span id="inspiration-label">Disponible</span>
+            </button>
+          </div>
+
+          <!-- Dados de Golpe (4d8) -->
+          <div class="md:col-span-3 flex flex-col items-start">
+            <span class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold mb-2">
+              Dados de Golpe (4d8)
+            </span>
+            <div class="flex items-center gap-2">
+              <button onclick="toggleHitDie(0)" id="hd-0" class="w-9 h-9 rounded-lg border font-display text-xs font-bold transition">d8</button>
+              <button onclick="toggleHitDie(1)" id="hd-1" class="w-9 h-9 rounded-lg border font-display text-xs font-bold transition">d8</button>
+              <button onclick="toggleHitDie(2)" id="hd-2" class="w-9 h-9 rounded-lg border font-display text-xs font-bold transition">d8</button>
+              <button onclick="toggleHitDie(3)" id="hd-3" class="w-9 h-9 rounded-lg border font-display text-xs font-bold transition">d8</button>
+            </div>
+          </div>
+
+          <!-- Botones de Descanso -->
+          <div class="md:col-span-2 flex flex-row md:flex-col gap-2">
+            <button onclick="shortRest()"
+              class="flex-1 py-2 px-3 rounded-lg bg-leather-950 hover:bg-leather-700 border border-brass-600/60 font-display text-xs font-semibold text-brass-300 transition">
+              ☕ Descanso Corto
+            </button>
+            <button onclick="longRest()"
+              class="flex-1 py-2 px-3 rounded-lg bg-brass-700/40 hover:bg-brass-600/60 border border-brass-400/70 font-display text-xs font-semibold text-brass-300 transition">
+              🌙 Descanso Largo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 3: Trackers Especiales de Sabotage -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+        <!-- 1. Autómata Búho-Araña de Latón -->
+        <div class="brass-card rounded-xl p-5 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-display text-sm font-bold text-brass-400 tracking-wide">🦉 Autómata Búho-Araña</h3>
+              <button onclick="toggleFamiliarState()" id="familiar-state-btn"
+                class="text-xs px-2.5 py-1 rounded-full border font-semibold transition">
+                Activo
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between bg-leather-950/80 rounded-lg p-3 border border-brass-700/40 mb-3">
+              <div>
+                <div class="text-xs text-brass-400 uppercase font-display">PG Familiar</div>
+                <div class="font-display text-2xl font-bold text-brass-300"><span id="fam-hp">7</span> <span class="text-sm text-brass-500">/ 7</span></div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeFamiliarHP(-1)" class="w-8 h-8 rounded bg-crimson-900/70 hover:bg-crimson-600 border border-crimson-600/60 font-bold text-white">-</button>
+                <button onclick="changeFamiliarHP(1)" class="w-8 h-8 rounded bg-emerald-950/80 hover:bg-emerald-700 border border-emerald-600/60 font-bold text-emerald-200">+</button>
+              </div>
+              <div class="text-right text-xs text-brass-300/80">
+                <div><strong>CA 15</strong></div>
+                <div>Perc. Pasiva <strong>13</strong></div>
+              </div>
+            </div>
+
+            <div class="bg-arcane-900/30 border border-arcane-500/40 rounded-lg p-2.5 text-xs space-y-1">
+              <div class="font-display text-arcane-300 font-bold uppercase tracking-wider">✦ Lente de Precisión (Ayudar = Ventaja +2)</div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-brass-300/90">
+                <span>• H. Ladrón: <strong class="text-arcane-300">+10</strong></span>
+                <span>• H. Manitas: <strong class="text-arcane-300">+8</strong></span>
+                <span>• Investigación: <strong class="text-arcane-300">+6</strong></span>
+                <span>• Percepción: <strong class="text-arcane-300">+1</strong></span>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-brass-300/60 italic">⚠ Sin Vuelo Rasante: provoca ataques de oportunidad.</p>
+        </div>
+
+        <!-- 2. Fruta Copia-Copia (Mane Mane no Mi) -->
+        <div id="fruta-card" class="brass-card rounded-xl p-5 flex flex-col justify-between space-y-3 transition-all">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-sm font-bold text-brass-400 tracking-wide">🎭 Fruta Copia-Copia</h3>
+              <button onclick="toggleOceanCurse()" id="ocean-curse-btn"
+                class="text-xs px-2.5 py-1 rounded-full border font-semibold transition">
+                ⚠ Maldición Océano
+              </button>
+            </div>
+
+            <!-- Alerta Maldición del Océano -->
+            <div id="ocean-curse-alert" class="hidden bg-crimson-900/80 border border-crimson-400 rounded-lg p-2.5 text-xs text-red-100">
+              <strong>¡AGUA POR ENCIMA DE LA CINTURA!</strong> Velocidad <strong>0</strong> · Incapacitado para usar la fruta · <strong>Desventaja</strong> en ataques y salvaciones.
+            </div>
+
+            <div class="space-y-2">
+              <div>
+                <label class="block text-xs text-brass-400 font-display mb-1">Palma Derecha (Rostro 1)</label>
+                <input id="face-right" type="text" placeholder="Ej: Capitán de la guardia..."
+                  class="w-full bg-leather-950 border border-brass-700/60 rounded-lg px-3 py-1.5 text-sm text-brass-300 focus:outline-none focus:border-arcane-400" />
+              </div>
+              <div>
+                <label class="block text-xs text-brass-400 font-display mb-1">Palma Izquierda (Rostro 2)</label>
+                <input id="face-left" type="text" placeholder="Ej: Mensajero noble..."
+                  class="w-full bg-leather-950 border border-brass-700/60 rounded-lg px-3 py-1.5 text-sm text-brass-300 focus:outline-none focus:border-arcane-400" />
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-xs text-brass-400 font-display mb-1.5">Forma Actual</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setCurrentForm('sebastien')" id="form-sebastien" class="form-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition">Sébastien</button>
+                <button onclick="setCurrentForm('right')" id="form-right" class="form-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition">Rostro 1</button>
+                <button onclick="setCurrentForm('left')" id="form-left" class="form-btn py-1.5 px-2 rounded-lg text-xs font-semibold border transition">Rostro 2</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Máscara Deku -->
+        <div id="deku-card" class="brass-card rounded-xl p-5 flex flex-col justify-between space-y-3 transition-all">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-sm font-bold text-brass-400 tracking-wide">🌿 Máscara Deku</h3>
+              <button onclick="toggleDekuMask()" id="deku-toggle-btn"
+                class="text-xs px-3 py-1 rounded-full border font-bold transition">
+                Guardada
+              </button>
+            </div>
+
+            <div id="deku-active-warning" class="hidden bg-amber-950/80 border border-amber-500/80 rounded-lg p-3 text-xs space-y-1.5">
+              <div class="font-display text-amber-300 font-bold uppercase tracking-wider">⚠ MÁSCARA PUESTA</div>
+              <p class="text-amber-100">• <strong>Tamaño Pequeño</strong> · Peso reducido al <strong>25%</strong>.</p>
+              <p class="text-red-300 font-bold">• ⚠ VULNERABILIDAD AL FUEGO (Recibes x2 daño).</p>
+              <p class="text-emerald-300">• <strong>Planeo Flor (Reacción):</strong> Al caer 10+ ft, planeas 30 ft horiz. por cada 10 ft sin daño.</p>
+            </div>
+
+            <div id="deku-inactive-info" class="bg-leather-950/70 border border-brass-700/40 rounded-lg p-3 text-xs text-brass-300/80 space-y-1">
+              <p>Sintonizada pero guardada en el cinturón.</p>
+              <p>• <strong>Burbuja de Savia:</strong> Truco a distancia (120 ft, +2 atq CON, 1d10 contundente).</p>
+              <p>• <strong>Planeo Flor:</strong> Activa la máscara antes de saltar desde alturas.</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-brass-300/60 italic">Recuerda quitártela si hay enemigos con fuego cerca.</p>
+        </div>
+      </div>
+
+      <!-- Fila 4: Habilidades Clave + Notas Rápidas y Monedero -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Habilidades Clave -->
+        <div class="brass-card rounded-xl p-5 lg:col-span-5">
+          <h3 class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold mb-3">
+            Habilidades y Herramientas Clave
+          </h3>
+          <div class="grid grid-cols-2 gap-2 text-sm">
+            <div class="flex justify-between bg-leather-950/70 px-3 py-1.5 rounded-lg border border-brass-700/40">
+              <span>Sigilo <em class="text-xs text-brass-400">(P)</em></span>
+              <strong class="text-brass-300">+8</strong>
+            </div>
+            <div class="flex justify-between bg-leather-950/70 px-3 py-1.5 rounded-lg border border-brass-700/40">
+              <span>Juego de Manos <em class="text-xs text-brass-400">(P)</em></span>
+              <strong class="text-brass-300">+8</strong>
+            </div>
+            <div class="flex justify-between bg-leather-950/70 px-3 py-1.5 rounded-lg border border-brass-700/40">
+              <span>H. Ladrón</span>
+              <strong class="text-brass-300">+6</strong>
+            </div>
+            <div class="flex justify-between bg-leather-950/70 px-3 py-1.5 rounded-lg border border-brass-700/40">
+              <span>H. Manitas</span>
+              <strong class="text-brass-300">+6</strong>
+            </div>
+            <div class="flex justify-between bg-leather-950/70 px-3 py-1.5 rounded-lg border border-brass-700/40">
+              <span>Investigación</span>
+              <strong class="text-brass-300">+4</strong>
+            </div>
+            <div class="flex justify-between bg-leather-950/70 px-3 py-1.5 rounded-lg border border-brass-700/40">
+              <span>Engaño / Persuasión</span>
+              <strong class="text-brass-300">+4</strong>
+            </div>
+            <div class="col-span-2 flex justify-between items-center bg-crimson-900/40 px-3 py-1.5 rounded-lg border border-crimson-600/50">
+              <span class="text-red-200">⚠ Percepción <em class="text-xs text-red-300/80">(Pasiva 9 · Usa al Autómata)</em></span>
+              <strong class="text-red-300">-1</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notas Rápidas y Monedero -->
+        <div class="brass-card rounded-xl p-5 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold">
+              Notas Rápidas de Sesión
+            </h3>
+            <div class="flex items-center gap-2 bg-leather-950 px-3 py-1 rounded-lg border border-brass-600/60">
+              <span class="text-xs text-brass-400 font-display font-bold">🪙 Oro (PO):</span>
+              <input id="gold-input" type="number" min="0" value="29"
+                class="w-16 bg-transparent text-right font-display font-bold text-brass-300 focus:outline-none" />
+            </div>
+          </div>
+          <textarea id="session-notes" rows="4" placeholder="Anota pistas, nombres de PNJs, planes de sabotaje o botín... (se guarda automáticamente)"
+            class="w-full flex-1 bg-leather-950/90 border border-brass-700/50 rounded-lg p-3 text-sm text-brass-300/95 focus:outline-none focus:border-arcane-400 resize-y"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 2: EL TOQUE SABO (GUÍA INTERACTIVA DE FLAVOR)               -->
+    <!-- =================================================================== -->
+    <section id="view-flavor" class="hidden fade-in space-y-6">
+
+      <!-- Generador de Frase / Gesto de Sébastien -->
+      <div class="brass-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="font-display text-xs uppercase tracking-widest text-arcane-400 font-bold">✦ Gesto o Frase de Sébastien</span>
+          <p id="sabo-quote-display" class="text-lg italic text-brass-300">
+            «Acomodas el ala de tu sombrero de copa con dos dedos y sonríes con cortesía helada: "Un caballero nunca fuerza una puerta que puede convencer para que se abra".»
+          </p>
+        </div>
+        <button onclick="nextSaboQuote()"
+          class="shrink-0 px-4 py-2.5 rounded-lg bg-leather-950 hover:bg-brass-700/40 border border-brass-500/70 font-display text-xs font-bold tracking-wider text-brass-300 transition">
+          ↻ Sugerir frase o gesto
+        </button>
+      </div>
+
+      <!-- Selector de Resultado del Dado Físico -->
+      <div class="brass-card rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-bold text-brass-400">¿Qué resultado sacaste en tu dado físico?</h2>
+            <p class="text-sm text-brass-300/80">Selecciona el rango para adaptar las descripciones de todas las acciones.</p>
+          </div>
+          <!-- Filtros de Categoría -->
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setFlavorCategory('all')" data-cat="all" class="cat-btn px-3 py-1 rounded-full text-xs font-display font-semibold border transition">Todas</button>
+            <button onclick="setFlavorCategory('combate')" data-cat="combate" class="cat-btn px-3 py-1 rounded-full text-xs font-display font-semibold border transition">Combate</button>
+            <button onclick="setFlavorCategory('infiltracion')" data-cat="infiltracion" class="cat-btn px-3 py-1 rounded-full text-xs font-display font-semibold border transition">Infiltración</button>
+            <button onclick="setFlavorCategory('social')" data-cat="social" class="cat-btn px-3 py-1 rounded-full text-xs font-display font-semibold border transition">Social</button>
+            <button onclick="setFlavorCategory('magia')" data-cat="magia" class="cat-btn px-3 py-1 rounded-full text-xs font-display font-semibold border transition">Magia y Objetos</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="setFlavorTier('fail')" id="tier-fail"
+            class="tier-btn p-3 rounded-xl border text-left transition-all">
+            <div class="font-display text-xs uppercase tracking-wider font-bold text-red-300">1–9 · Pifia / Fallo</div>
+            <div class="text-xs text-brass-300/80 mt-0.5">Fallar con estilo y dignidad</div>
+          </button>
+          <button onclick="setFlavorTier('narrow')" id="tier-narrow"
+            class="tier-btn p-3 rounded-xl border text-left transition-all">
+            <div class="font-display text-xs uppercase tracking-wider font-bold text-amber-300">10–14 · Éxito Justo</div>
+            <div class="text-xs text-brass-300/80 mt-0.5">Por los pelos, puro ingenio</div>
+          </button>
+          <button onclick="setFlavorTier('great')" id="tier-great"
+            class="tier-btn p-3 rounded-xl border text-left transition-all">
+            <div class="font-display text-xs uppercase tracking-wider font-bold text-brass-300">15–19 · Gran Éxito</div>
+            <div class="text-xs text-brass-300/80 mt-0.5">Impecable, elegante y silencioso</div>
+          </button>
+          <button onclick="setFlavorTier('crit')" id="tier-crit"
+            class="tier-btn p-3 rounded-xl border text-left transition-all">
+            <div class="font-display text-xs uppercase tracking-wider font-bold text-arcane-300">20+ · Obra Maestra</div>
+            <div class="text-xs text-brass-300/80 mt-0.5">Precisión de relojero, puro cine</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de 12 Tarjetas de Acciones -->
+      <div id="flavor-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Renderizado dinámicamente por JS -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 3: GRIMORIO Y GUÍA COMPLETA (ESTILO EBOOK)                  -->
+    <!-- =================================================================== -->
+    <section id="view-grimorio" class="hidden fade-in">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Índice Lateral de Capítulos -->
+        <aside class="brass-card rounded-xl p-4 lg:col-span-3 lg:sticky lg:top-24">
+          <h2 class="font-display text-xs uppercase tracking-widest text-brass-400 font-bold mb-3 pb-2 border-b border-brass-700/50">
+            Índice del Grimorio
+          </h2>
+          <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+            <button onclick="switchChapter('cap1')" id="chap-btn-cap1" class="chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal">
+              I. Identidad y Trasfondo
+            </button>
+            <button onclick="switchChapter('cap2')" id="chap-btn-cap2" class="chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal">
+              II. Roleo y Herramientas
+            </button>
+            <button onclick="switchChapter('cap3')" id="chap-btn-cap3" class="chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal">
+              III. Tácticas de Combate
+            </button>
+            <button onclick="switchChapter('cap4')" id="chap-btn-cap4" class="chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal">
+              IV. Trucos y Conjuros
+            </button>
+            <button onclick="switchChapter('cap5')" id="chap-btn-cap5" class="chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal">
+              V. Autómata Búho-Araña
+            </button>
+            <button onclick="switchChapter('cap6')" id="chap-btn-cap6" class="chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal">
+              VI. Objetos y Reloj
+            </button>
+          </nav>
+        </aside>
+
+        <!-- Contenido del Capítulo Seleccionado -->
+        <article class="brass-card rounded-xl p-6 sm:p-8 lg:col-span-9 space-y-6 text-base sm:text-lg leading-relaxed">
+
+          <!-- CAPÍTULO I: IDENTIDAD, PSICOLOGÍA Y TRASFONDO -->
+          <div id="chap-cap1" class="chapter-panel space-y-5">
+            <div class="border-b border-brass-600/50 pb-3">
+              <span class="font-display text-xs uppercase tracking-widest text-arcane-400">Capítulo I</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brass-400 mt-1">Identidad, Psicología y Trasfondo</h2>
+            </div>
+
+            <blockquote class="border-l-4 border-brass-500 bg-leather-950/70 px-5 py-3 rounded-r-lg italic text-brass-300 text-lg">
+              «Juzga a cada hombre por sus actos, nunca por el apellido que luce en su sello.»
+            </blockquote>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">Apariencia y Porte</h3>
+              <p>Veinte años, 1,80 m y complexión atlética. Pelo rojizo apagado, ojos oscuros y barba cuidada. Viste con elegancia sobria: traje completo gris, sombrero de copa y un bastón-herramienta que oculta su estoque. Encaja tanto en un salón noble como en una taberna de muelles.</p>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">Historia y Brújula Moral</h3>
+              <p><strong class="text-brass-300">Alineamiento: Caótico Neutral.</strong> Hijo bastardo de un poderoso noble. Huyó de casa tras un sabotaje que causó la muerte de un inocente y que su familia encubrió sin remordimientos.</p>
+              <p>Su madre, ajena a la aristocracia, le enseñó a juzgar a las personas por sus actos y no por su apellido. Mantiene en secreto el vínculo con su hermana pequeña, hija legítima de su padre, a quien protege desde las sombras. Domina con igual soltura la etiqueta aristocrática y la <em>Jerga de Ladrones</em>.</p>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">Rasgos Fijos y Dotes</h3>
+              <ul class="list-disc pl-5 space-y-1.5 text-brass-300/95">
+                <li><strong class="text-brass-400">Ingenioso (Humano):</strong> Ganas <em>Inspiración Heroica</em> tras cada descanso largo (repite cualquier dado fallido).</li>
+                <li><strong class="text-brass-400">Alerta (Trasfondo Criminal):</strong> Sumas tu competencia a la Iniciativa (+6) y puedes intercambiar tu iniciativa con un aliado voluntario al inicio del combate.</li>
+                <li><strong class="text-brass-400">Diestro y Habilidoso:</strong> Competencia con Herramientas de Manitas (además de Herramientas de Ladrón) y Pericia en Sigilo (+8) y Juego de Manos (+8).</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- CAPÍTULO II: ROLEO, INFILTRACIÓN Y HERRAMIENTAS (5.5e) -->
+          <div id="chap-cap2" class="chapter-panel hidden space-y-5">
+            <div class="border-b border-brass-600/50 pb-3">
+              <span class="font-display text-xs uppercase tracking-widest text-arcane-400">Capítulo II</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brass-400 mt-1">Roleo, Infiltración y Herramientas (5.5e)</h2>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">1. El Caballo de Troya Elegante</h3>
+              <p>Tu porte noble y tu <strong>Fruta Copia-Copia</strong> te permiten cruzar la puerta principal haciéndote pasar por un inspector, mensajero u oficial. Usa <strong>Persuasión (+4)</strong> para peticiones razonables y <strong>Engaño (+4)</strong> para mentiras directas y pases falsos.</p>
+              <p><strong class="text-arcane-300">Regla de Influenciar (5.5e):</strong> Antes de tirar una prueba social, averigua qué desea o teme el PNJ (usando <em>Investigación +4</em> o ayuda aliada) para ganar <strong>Ventaja</strong>. Usa la <em>Jerga de Ladrones</em> para detectar señales ocultas en barrios bajos.</p>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">2. Sabotaje Silencioso y Esconderse (CD 15)</h3>
+              <p>Con <strong>Juego de Manos (+8)</strong> puedes robar llaves o plantar pruebas incriminatorias mientras distraes a un objetivo. Para <strong>Esconderse en 5.5e</strong> necesitas cobertura o estar fuera de línea de visión y superar <strong>CD 15 en Sigilo (+8)</strong>: al lograrlo ganas la condición <strong>Invisible</strong> respecto a quienes no te detecten.</p>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">3. Exploración Analítica</h3>
+              <p>Tu <strong>Percepción (-1)</strong> es tu punto débil. Al buscar trampas o puertas secretas, describe cómo examinas mecanismos y pide <strong>Investigación (+4)</strong>, o envía primero a tu Autómata (Percepción +3, Visión en la oscuridad 60 pies).</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4 space-y-2">
+                <h4 class="font-display text-sm font-bold text-brass-400 uppercase">🗝 Herramientas de Ladrón (+6)</h4>
+                <ul class="list-disc pl-4 text-sm space-y-1">
+                  <li><strong>Utilizar (CD 15):</strong> Abrir cerraduras y desactivar trampas.</li>
+                  <li><strong>Bloquear y grilletes:</strong> Atascar cerraduras para frenar persecuciones o abrir grilletes en silencio.</li>
+                  <li><strong>A distancia (30 ft):</strong> Usables con tu <em>Mano de Mago invisible</em> como Acción Adicional.</li>
+                </ul>
+              </div>
+              <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4 space-y-2">
+                <h4 class="font-display text-sm font-bold text-brass-400 uppercase">⚙ Herramientas de Manitas (+6)</h4>
+                <ul class="list-disc pl-4 text-sm space-y-1">
+                  <li><strong>Improvisar artilugio (CD 20):</strong> Ensambla un objeto Diminuto con chatarra (dura 1 min: alarma, gancho, chispa).</li>
+                  <li><strong>Fabricar (Crafting):</strong> 50% del coste en materiales, 1 día por cada 10 PO.</li>
+                  <li><strong>Sabotaje puro:</strong> Aflojar ejes de carruajes, bisagras, poleas, reparar equipo, mantener al autómata y análisis forense.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-arcane-900/35 border border-arcane-500/50 rounded-xl p-4">
+              <h4 class="font-display text-sm font-bold text-arcane-300 uppercase mb-1">✦ Regla de Oro 5.5e: Ventaja Automática</h4>
+              <p class="text-sm">Si tienes competencia en una habilidad y en una herramienta aplicable, tiras con <strong>Ventaja automática</strong>: <em>Investigación + Ladrón</em> (trampas/compartimentos), <em>Investigación + Manitas</em> (puzles/máquinas/sabotajes), <em>Juego de Manos + Herramientas</em> (sabotear discretamente). Con <strong>Lente de Precisión</strong> de tu familiar, sumas además <strong>+2 extra</strong>.</p>
+            </div>
+          </div>
+
+          <!-- CAPÍTULO III: TÁCTICAS DE COMBATE (5.5e) -->
+          <div id="chap-cap3" class="chapter-panel hidden space-y-5">
+            <div class="border-b border-brass-600/50 pb-3">
+              <span class="font-display text-xs uppercase tracking-widest text-arcane-400">Capítulo III</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brass-400 mt-1">Tácticas de Combate (D&amp;D 5.5e)</h2>
+            </div>
+
+            <div class="space-y-2">
+              <h3 class="font-display text-lg text-brass-400 font-bold">Anatomía de tu Turno</h3>
+              <ul class="list-disc pl-5 space-y-1.5">
+                <li><strong>Acción:</strong> Atacar con Estoque (+6, 1d8+4), lanzar un conjuro/truco o activar <em>Mimetismo Facial</em>.</li>
+                <li><strong>Acción Adicional (Acción Astuta):</strong> <em>Correr</em> (60 ft), <em>Destrabarse</em> (sin ataques de oportunidad), <em>Esconderse</em> (Sigilo +8 vs CD 15), controlar tu <em>Mano de Mago invisible</em> o lanzar <em>Salto</em>.</li>
+                <li><strong>Reacción:</strong> <em>Escudo</em> (+5 CA → 20), Ataque de Oportunidad (¡puede activar otro Ataque Furtivo fuera de tu turno!) o <em>Planeo Flor</em> (con Máscara Deku).</li>
+              </ul>
+            </div>
+
+            <div class="bg-leather-950/75 border border-brass-600/50 rounded-xl p-4 space-y-1.5">
+              <h3 class="font-display text-base text-brass-400 font-bold">Condiciones de Ataque Furtivo (+2d6, 1 vez por turno)</h3>
+              <p class="text-sm">Con un arma <em>Sutil</em> o a distancia si cumples cualquiera de estas dos condiciones:</p>
+              <p class="text-sm"><strong>1.</strong> Tienes <strong>Ventaja</strong> en la tirada (por <em>Vex</em>, estar <em>Invisible</em> o la acción <em>Ayudar</em> de tu familiar).</p>
+              <p class="text-sm"><strong>2.</strong> Hay un <strong>aliado a 5 pies</strong> del objetivo y no tienes Desventaja.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4">
+                <h4 class="font-display text-sm font-bold text-arcane-300 uppercase mb-1">Maestría Vex (Estoque)</h4>
+                <p class="text-sm">Si impactas e infliges daño, ganas <strong>Ventaja</strong> en tu próximo ataque contra ese mismo objetivo antes del final de tu siguiente turno. Encadena Ataques Furtivos en solitario.</p>
+              </div>
+              <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4">
+                <h4 class="font-display text-sm font-bold text-arcane-300 uppercase mb-1">Maestría Nick (Daga)</h4>
+                <p class="text-sm">El ataque adicional por combatir con dos armas ligeras se hace como parte de tu <em>Acción de Atacar</em>, dejando libre tu Acción Adicional para <em>Destrabarse</em> o <em>Esconderse</em>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAPÍTULO IV: GRIMORIO (TRUCOS Y CONJUROS NV. 1) -->
+          <div id="chap-cap4" class="chapter-panel hidden space-y-5">
+            <div class="border-b border-brass-600/50 pb-3">
+              <span class="font-display text-xs uppercase tracking-widest text-arcane-400">Capítulo IV</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brass-400 mt-1">Grimorio: Trucos y Conjuros Nivel 1</h2>
+              <p class="text-sm text-arcane-300 mt-1">Aptitud: Inteligencia (+2) · CD Salvación: 12 · Ataque de Conjuro: +4 · 3 Espacios de Nivel 1</p>
+            </div>
+
+            <h3 class="font-display text-lg text-brass-400 font-bold">Trucos (Nivel 0 — A voluntad)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+              <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-arcane-300">Mano de Mago (Invisible)</strong><span class="text-xs text-brass-400">Acc. Adicional · 30 ft</span></div>
+                <p>Invisible por Embaucador Arcano. Roba/planta objetos (<em>Juego de Manos +8</em>) o usa tus Herramientas de Ladrón a distancia.</p>
+              </div>
+              <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-arcane-300">Ilusión Menor</strong><span class="text-xs text-brass-400">Acción · 30 ft · CD 12</span></div>
+                <p>Crea un sonido para distraer guardias o un objeto inmóvil (hasta 5 pies cúbicos) tras el que usar <em>Esconderse</em>.</p>
+              </div>
+              <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-arcane-300">True Strike (2024)</strong><span class="text-xs text-brass-400">Acción · INT +4</span></div>
+                <p>Atacas con tu arma usando <strong>Inteligencia (+4)</strong> y puedes elegir daño <strong>Radiante</strong> en lugar del normal (útil contra resistencias).</p>
+              </div>
+              <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-arcane-300">Burbuja de Savia (Deku)</strong><span class="text-xs text-brass-400">Acción · 120 ft · CON +2</span></div>
+                <p>Variante de <em>Descarga de Fuego</em> de la Máscara Deku: inflige <strong>1d10 Contundente</strong> a distancia.</p>
+              </div>
+            </div>
+
+            <h3 class="font-display text-lg text-brass-400 font-bold pt-2">Conjuros de Nivel 1 (3 Espacios)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+              <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-brass-300">Encontrar Familiar</strong><span class="text-xs text-arcane-300">1 h · Ritual · 25 po</span></div>
+                <p>Invoca a tu Autómata Búho-Araña. Lánzalo siempre como <strong>Ritual</strong> para no gastar espacios. Permite ver por sus ojos (100 ft) y enviar conjuros de <em>Toque</em>.</p>
+              </div>
+              <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-brass-300">Hechizar Persona</strong><span class="text-xs text-arcane-300">Acción · SAB CD 12 · 1 h</span></div>
+                <p>El humanoide queda <em>Hechizado</em> (te ve amistoso, tienes <strong>Ventaja</strong> en pruebas sociales). Al terminar, sabe que fue hechizado.</p>
+              </div>
+              <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-brass-300">Salto (2024)</strong><span class="text-xs text-arcane-300">Acc. Adicional · 1 min</span></div>
+                <p>Sin concentración. 1 vez por turno saltas hasta <strong>30 pies</strong> gastando solo 10 pies de movimiento. Ideal contra agua y para tejados.</p>
+              </div>
+              <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4">
+                <div class="flex justify-between items-baseline mb-1"><strong class="font-display text-brass-300">Escudo</strong><span class="text-xs text-arcane-300">Reacción · 1 asalto</span></div>
+                <p>Suma <strong>+5 a la CA (sube de 15 a 20)</strong> hasta tu siguiente turno, incluido el ataque desencadenante, y bloquea <em>Proyectil Mágico</em>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAPÍTULO V: AUTÓMATA BÚHO-ARAÑA DE LATÓN -->
+          <div id="chap-cap5" class="chapter-panel hidden space-y-5">
+            <div class="border-b border-brass-600/50 pb-3">
+              <span class="font-display text-xs uppercase tracking-widest text-arcane-400">Capítulo V</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brass-400 mt-1">Autómata Búho-Araña de Latón</h2>
+              <p class="text-sm text-brass-300/80 italic">Constructo Diminuto · Familiar de Relojería Arcana</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="bg-leather-950/80 border border-brass-700/50 rounded-lg p-3">
+                <div class="text-xs text-brass-400 font-display">CA</div>
+                <div class="font-display text-2xl font-bold text-brass-300">15</div>
+              </div>
+              <div class="bg-leather-950/80 border border-brass-700/50 rounded-lg p-3">
+                <div class="text-xs text-brass-400 font-display">PG</div>
+                <div class="font-display text-2xl font-bold text-brass-300">7 <span class="text-sm font-normal">(2d4+2)</span></div>
+              </div>
+              <div class="bg-leather-950/80 border border-brass-700/50 rounded-lg p-3">
+                <div class="text-xs text-brass-400 font-display">Velocidades</div>
+                <div class="text-sm font-bold text-brass-300 mt-1">25 / Trepar 25 / Vuelo 30</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-6 gap-2 text-center text-sm">
+              <div class="bg-leather-950/70 rounded p-2 border border-brass-700/40"><div class="text-xs text-brass-400">FUE</div><strong>4 (-3)</strong></div>
+              <div class="bg-leather-950/70 rounded p-2 border border-brass-700/40"><div class="text-xs text-brass-400">DES</div><strong>14 (+2)</strong></div>
+              <div class="bg-leather-950/70 rounded p-2 border border-brass-700/40"><div class="text-xs text-brass-400">CON</div><strong>12 (+1)</strong></div>
+              <div class="bg-leather-950/70 rounded p-2 border border-brass-700/40"><div class="text-xs text-brass-400">INT</div><strong>6 (-2)</strong></div>
+              <div class="bg-leather-950/70 rounded p-2 border border-brass-700/40"><div class="text-xs text-brass-400">SAB</div><strong>12 (+1)</strong></div>
+              <div class="bg-leather-950/70 rounded p-2 border border-brass-700/40"><div class="text-xs text-brass-400">CAR</div><strong>3 (-4)</strong></div>
+            </div>
+
+            <ul class="list-disc pl-5 space-y-1.5 text-base">
+              <li><strong>Sentidos:</strong> Investigación +2, Percepción +3 (Pasiva 13), <strong>Visión en la oscuridad 60 pies</strong>.</li>
+              <li><strong>Inmunidades:</strong> Daño de veneno y psíquico; estados <em>Envenenado</em>, <em>Agotado</em> y <em>Hechizado</em>.</li>
+              <li><strong>Trepar Arácnido:</strong> Trepa por superficies difíciles, incluidos <strong>techos boca abajo</strong>, sin realizar pruebas.</li>
+            </ul>
+
+            <div class="bg-arcane-900/35 border border-arcane-500/50 rounded-xl p-4 space-y-1.5">
+              <h4 class="font-display text-sm font-bold text-arcane-300 uppercase">✦ Lente de Precisión (Acción Ayudar)</h4>
+              <p class="text-sm">Al usar <em>Ayudar</em> en Investigación, Percepción o Herramientas de Ladrón/Manitas, otorga <strong>Ventaja y +2 adicional</strong>:</p>
+              <p class="text-sm font-semibold text-brass-300">H. Ladrón +10 (Vent.) · H. Manitas +8 (Vent.) · Investigación +6 (Vent.) · Percepción +1 (Vent.)</p>
+            </div>
+
+            <p class="text-sm text-brass-300/80 italic">Coste de invocación: 25 PO (10 po carbón/aceite/incienso + 15 po engranajes y cristal de éter). ⚠ Aviso: no tiene Vuelo Rasante; provoca ataques de oportunidad al alejarse de enemigos.</p>
+          </div>
+
+          <!-- CAPÍTULO VI: OBJETOS ESPECIALES Y PROYECTO RELOJ DE BOLSILLO -->
+          <div id="chap-cap6" class="chapter-panel hidden space-y-5">
+            <div class="border-b border-brass-600/50 pb-3">
+              <span class="font-display text-xs uppercase tracking-widest text-arcane-400">Capítulo VI</span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-brass-400 mt-1">Objetos Especiales y Proyecto Reloj</h2>
+            </div>
+
+            <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4 space-y-2">
+              <h3 class="font-display text-base text-brass-400 font-bold">🎭 Fruta Copia-Copia (Mane Mane no Mi)</h3>
+              <p class="text-sm"><strong>Memoria Táctil:</strong> Palma derecha guarda 1 rostro humanoide y palma izquierda otro diferente. <strong>Mimetismo Facial (Acción):</strong> Tocarte la mejilla adopta rostro, voz, ropa y cuerpo exactos a voluntad (volver: dorso opuesto).</p>
+              <p class="text-sm text-red-300"><strong>⚠ Maldición del Océano:</strong> Si el agua supera la cintura → Velocidad 0, incapacitado para la fruta y Desventaja en ataques y salvaciones.</p>
+            </div>
+
+            <div class="bg-leather-950/75 border border-brass-700/50 rounded-xl p-4 space-y-2">
+              <h3 class="font-display text-base text-brass-400 font-bold">🌿 Máscara Deku (Sintonizada)</h3>
+              <p class="text-sm"><strong>Fisiología de Brote:</strong> Tamaño Pequeño y peso al 25%. <strong>Planeo Flor (Reacción):</strong> Al caer 10+ pies, planeas 30 pies horizontales por cada 10 de caída sin daño. <strong>Burbuja de Savia:</strong> Truco 1d10 contundente (CON).</p>
+              <p class="text-sm text-red-300"><strong>⚠ Debilidad Elemental:</strong> Mientras la llevas puesta tienes <strong>Vulnerabilidad al daño de fuego</strong> (x2 daño).</p>
+            </div>
+
+            <div class="bg-leather-950/75 border border-arcane-500/40 rounded-xl p-4 space-y-2">
+              <h3 class="font-display text-base text-arcane-300 font-bold">⏱ Proyecto: Reloj de Bolsillo + Moneda de Retorno</h3>
+              <p class="text-sm"><strong>Fabricación (Crafting 5.5e con Manitas):</strong> 50% del coste base (15–25 PO en materiales) y 3–5 días de trabajo repartibles.</p>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li><strong>Modificaciones:</strong> Doble fondo secreto (ganzúa/lana), alarma programable, tapa interior pulida como espejo y anclaje interno para la <strong>Moneda de Retorno (≤ 30 pies)</strong>.</li>
+                <li><strong>Combos en partida:</strong> Cronometrar el <strong>minuto 55</strong> de <em>Hechizar Persona</em>; señuelo ida y vuelta (<em>Mano de Mago</em> + Alarma + Moneda); soborno bumerán; y propuesta opcional al DM de aguja-brújula hacia el familiar (100 pies) con esquirla de cristal de éter.</li>
+              </ul>
+            </div>
+          </div>
+
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA JAVASCRIPT Y PERSISTENCIA EN LOCALSTORAGE                      -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'sabotage_grimorio_v1';
+
+    // Estado por defecto
+    const defaultState = {
+      activeTab: 'tactico',
+      activeChapter: 'cap1',
+      flavorTier: 'great',
+      flavorCategory: 'all',
+      quoteIndex: 0,
+      hp: 23,
+      maxHp: 23,
+      tempHp: 0,
+      shieldActive: false,
+      slots: [true, true, true],
+      inspiration: true,
+      hitDice: [true, true, true, true],
+      familiarActive: true,
+      familiarHp: 7,
+      faceRight: '',
+      faceLeft: '',
+      currentForm: 'sebastien',
+      oceanCurse: false,
+      dekuActive: false,
+      gold: 29,
+      notes: ''
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...defaultState, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('No se pudo cargar localStorage:', e);
+      }
+      return { ...defaultState };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+    }
+
+    // Notificación Toast elegante
+    function showToast(message, type = 'brass') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'arcane'
+        ? 'bg-arcane-900/95 border-arcane-400 text-arcane-300'
+        : type === 'danger'
+        ? 'bg-crimson-900/95 border-crimson-400 text-red-100'
+        : 'bg-leather-800/95 border-brass-400 text-brass-300';
+
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-lg border shadow-xl text-sm font-semibold fade-in ${colors}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN DE PESTAÑAS Y CAPÍTULOS
+    // =========================================================================
+    function switchMainTab(tab) {
+      state.activeTab = tab;
+      saveState();
+
+      ['tactico', 'flavor', 'grimorio'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.className = 'main-tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg font-display text-xs sm:text-sm font-bold tracking-wide transition-all whitespace-nowrap bg-brass-600/30 text-brass-300 border border-brass-400/70 shadow-inner';
+        } else {
+          btn.className = 'main-tab-btn flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-lg font-display text-xs sm:text-sm font-semibold tracking-wide transition-all whitespace-nowrap text-brass-300/60 hover:text-brass-300 hover:bg-leather-800/70 border border-transparent';
+        }
+      });
+    }
+
+    function switchChapter(cap) {
+      state.activeChapter = cap;
+      saveState();
+
+      ['cap1', 'cap2', 'cap3', 'cap4', 'cap5', 'cap6'].forEach(c => {
+        document.getElementById(`chap-${c}`).classList.toggle('hidden', c !== cap);
+        const btn = document.getElementById(`chap-btn-${c}`);
+        if (c === cap) {
+          btn.className = 'chap-btn text-left px-3 py-2 rounded-lg text-sm font-bold transition whitespace-nowrap lg:whitespace-normal bg-brass-600/30 text-brass-300 border border-brass-400/60';
+        } else {
+          btn.className = 'chap-btn text-left px-3 py-2 rounded-lg text-sm font-semibold transition whitespace-nowrap lg:whitespace-normal text-brass-300/70 hover:text-brass-300 hover:bg-leather-800/60 border border-transparent';
+        }
+      });
+    }
+
+    // =========================================================================
+    // PESTAÑA 1: LÓGICA DEL PANEL TÁCTICO
+    // =========================================================================
+    function changeHP(delta) {
+      state.hp = Math.max(0, Math.min(state.maxHp, state.hp + delta));
+      saveState();
+      renderTactical();
+    }
+
+    function toggleShieldSpell() {
+      state.shieldActive = !state.shieldActive;
+      saveState();
+      renderTactical();
+      if (state.shieldActive) {
+        showToast('🛡 Escudo activo: CA subida a 20 hasta tu próximo turno.', 'arcane');
+      }
+    }
+
+    function spendSlotForShield() {
+      const idx = state.slots.findIndex(s => s === true);
+      if (idx !== -1) {
+        state.slots[idx] = false;
+        saveState();
+        renderTactical();
+        showToast('✦ 1 Espacio de Conjuro gastado en Escudo.', 'arcane');
+      } else {
+        showToast('⚠ No te quedan espacios de conjuro de Nivel 1.', 'danger');
+      }
+    }
+
+    function toggleSpellSlot(idx) {
+      state.slots[idx] = !state.slots[idx];
+      saveState();
+      renderTactical();
+    }
+
+    function toggleInspiration() {
+      state.inspiration = !state.inspiration;
+      saveState();
+      renderTactical();
+    }
+
+    function toggleHitDie(idx) {
+      state.hitDice[idx] = !state.hitDice[idx];
+      saveState();
+      renderTactical();
+    }
+
+    function shortRest() {
+      const available = state.hitDice.filter(Boolean).length;
+      showToast(`☕ Descanso Corto: Tienes ${available}d8 disponibles para tirar físicamente y recuperar PG.`, 'brass');
+    }
+
+    function longRest() {
+      state.hp = state.maxHp;
+      state.tempHp = 0;
+      state.shieldActive = false;
+      state.slots = [true, true, true];
+      state.inspiration = true;
+      // Recupera mitad de dados de golpe (2)
+      let recovered = 0;
+      for (let i = 0; i < state.hitDice.length && recovered < 2; i++) {
+        if (!state.hitDice[i]) {
+          state.hitDice[i] = true;
+          recovered++;
+        }
+      }
+      saveState();
+      renderTactical();
+      showToast('🌙 Descanso Largo: PG al máximo, 3 espacios, Inspiración y +2d8 recuperados.', 'arcane');
+    }
+
+    function toggleFamiliarState() {
+      state.familiarActive = !state.familiarActive;
+      saveState();
+      renderTactical();
+    }
+
+    function changeFamiliarHP(delta) {
+      state.familiarHp = Math.max(0, Math.min(7, state.familiarHp + delta));
+      saveState();
+      renderTactical();
+    }
+
+    function setCurrentForm(form) {
+      state.currentForm = form;
+      saveState();
+      renderTactical();
+    }
+
+    function toggleOceanCurse() {
+      state.oceanCurse = !state.oceanCurse;
+      saveState();
+      renderTactical();
+      if (state.oceanCurse) {
+        showToast('⚠ Maldición del Océano activa: Vel 0 y Desventaja.', 'danger');
+      }
+    }
+
+    function toggleDekuMask() {
+      state.dekuActive = !state.dekuActive;
+      saveState();
+      renderTactical();
+      if (state.dekuActive) {
+        showToast('🌿 Máscara Deku puesta: Pequeño, 25% peso y ⚠ Vulnerabilidad al Fuego.', 'danger');
+      }
+    }
+
+    function renderTactical() {
+      // PG
+      document.getElementById('hp-current').textContent = state.hp;
+      document.getElementById('temp-hp-input').value = state.tempHp;
+      const pct = Math.round((state.hp / state.maxHp) * 100);
+      const hpBar = document.getElementById('hp-bar');
+      hpBar.style.width = `${pct}%`;
+
+      const hpLabel = document.getElementById('hp-status-label');
+      if (state.hp === 0) {
+        hpLabel.textContent = 'Inconsciente';
+        hpLabel.className = 'text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-crimson-900 text-red-200 border border-crimson-400';
+        hpBar.className = 'h-full bg-crimson-600 transition-all duration-300';
+      } else if (pct <= 40) {
+        hpLabel.textContent = 'Crítico';
+        hpLabel.className = 'text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-crimson-900/80 text-red-300 border border-crimson-600/60';
+        hpBar.className = 'h-full bg-gradient-to-r from-crimson-600 to-amber-500 transition-all duration-300';
+      } else if (pct < 100) {
+        hpLabel.textContent = 'Herido';
+        hpLabel.className = 'text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-950/80 text-amber-300 border border-amber-600/60';
+        hpBar.className = 'h-full bg-gradient-to-r from-amber-600 to-brass-400 transition-all duration-300';
+      } else {
+        hpLabel.textContent = 'Intacto';
+        hpLabel.className = 'text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-700/50';
+        hpBar.className = 'h-full bg-gradient-to-r from-emerald-700 via-emerald-500 to-brass-400 transition-all duration-300';
+      }
+
+      // CA & Escudo
+      const acCard = document.getElementById('ac-card');
+      const acValue = document.getElementById('ac-value');
+      const acBadge = document.getElementById('ac-badge');
+      const shieldBtn = document.getElementById('shield-toggle-btn');
+      const shieldSlotBtn = document.getElementById('shield-slot-btn');
+
+      if (state.shieldActive) {
+        acCard.classList.add('arcane-glow');
+        acValue.textContent = '20';
+        acValue.className = 'absolute font-display text-4xl font-extrabold text-arcane-300 arcane-text-glow transition-all';
+        acBadge.textContent = 'Escudo +5';
+        acBadge.className = 'text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-arcane-900 text-arcane-300 border border-arcane-400';
+        shieldBtn.className = 'w-full py-2.5 px-3 rounded-lg bg-arcane-700/80 hover:bg-arcane-700 border border-arcane-300 font-display text-xs font-bold tracking-wider text-white transition flex items-center justify-center gap-2';
+        shieldSlotBtn.classList.remove('hidden');
+      } else {
+        acCard.classList.remove('arcane-glow');
+        acValue.textContent = '15';
+        acValue.className = 'absolute font-display text-4xl font-extrabold text-brass-300 transition-all';
+        acBadge.textContent = 'Base';
+        acBadge.className = 'text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-leather-950 text-brass-400 border border-brass-700/50';
+        shieldBtn.className = 'w-full py-2.5 px-3 rounded-lg bg-leather-950 hover:bg-arcane-900/60 border border-arcane-500/50 font-display text-xs font-bold tracking-wider text-arcane-300 transition flex items-center justify-center gap-2';
+        shieldSlotBtn.classList.add('hidden');
+      }
+
+      // Espacios de Conjuro
+      let availSlots = 0;
+      state.slots.forEach((avail, i) => {
+        const orb = document.getElementById(`orb-${i}`);
+        orb.className = `spell-orb ${avail ? 'available' : 'spent'}`;
+        if (avail) availSlots++;
+      });
+      document.getElementById('slots-count-text').textContent = `${availSlots} / 3`;
+
+      // Inspiración Heroica
+      const inspBtn = document.getElementById('inspiration-btn');
+      const inspLabel = document.getElementById('inspiration-label');
+      if (state.inspiration) {
+        inspBtn.className = 'px-4 py-2 rounded-lg border border-brass-400 bg-brass-600/30 text-brass-300 font-display text-xs font-bold tracking-wider transition-all flex items-center gap-2 shadow';
+        inspLabel.textContent = 'Disponible';
+      } else {
+        inspBtn.className = 'px-4 py-2 rounded-lg border border-brass-700/40 bg-leather-950 text-brass-500/70 font-display text-xs font-bold tracking-wider transition-all flex items-center gap-2';
+        inspLabel.textContent = 'Usada';
+      }
+
+      // Dados de Golpe
+      state.hitDice.forEach((avail, i) => {
+        const btn = document.getElementById(`hd-${i}`);
+        btn.className = avail
+          ? 'w-9 h-9 rounded-lg border border-brass-400/80 bg-brass-600/25 text-brass-300 font-display text-xs font-bold transition'
+          : 'w-9 h-9 rounded-lg border border-dashed border-brass-700/50 bg-leather-950 text-brass-600 font-display text-xs font-bold transition opacity-60';
+      });
+
+      // Familiar
+      const famBtn = document.getElementById('familiar-state-btn');
+      document.getElementById('fam-hp').textContent = state.familiarHp;
+      if (state.familiarActive) {
+        famBtn.textContent = 'Activo';
+        famBtn.className = 'text-xs px-2.5 py-1 rounded-full border border-emerald-500/70 bg-emerald-950/70 text-emerald-300 font-semibold transition';
+      } else {
+        famBtn.textContent = 'En bolsillo dim.';
+        famBtn.className = 'text-xs px-2.5 py-1 rounded-full border border-brass-700/60 bg-leather-950 text-brass-400 font-semibold transition';
+      }
+
+      // Fruta Copia-Copia
+      document.getElementById('face-right').value = state.faceRight;
+      document.getElementById('face-left').value = state.faceLeft;
+      ['sebastien', 'right', 'left'].forEach(f => {
+        const btn = document.getElementById(`form-${f}`);
+        btn.className = state.currentForm === f
+          ? 'form-btn py-1.5 px-2 rounded-lg text-xs font-bold border border-arcane-400 bg-arcane-900/60 text-arcane-300 transition'
+          : 'form-btn py-1.5 px-2 rounded-lg text-xs font-semibold border border-brass-700/50 bg-leather-950 text-brass-300/70 hover:text-brass-300 transition';
+      });
+
+      const oceanBtn = document.getElementById('ocean-curse-btn');
+      const oceanAlert = document.getElementById('ocean-curse-alert');
+      if (state.oceanCurse) {
+        oceanBtn.className = 'text-xs px-2.5 py-1 rounded-full border border-crimson-400 bg-crimson-600 text-white font-bold transition';
+        oceanAlert.classList.remove('hidden');
+      } else {
+        oceanBtn.className = 'text-xs px-2.5 py-1 rounded-full border border-crimson-600/50 bg-leather-950 text-crimson-400 hover:bg-crimson-900/40 font-semibold transition';
+        oceanAlert.classList.add('hidden');
+      }
+
+      // Máscara Deku
+      const dekuBtn = document.getElementById('deku-toggle-btn');
+      const dekuWarn = document.getElementById('deku-active-warning');
+      const dekuInfo = document.getElementById('deku-inactive-info');
+      if (state.dekuActive) {
+        dekuBtn.textContent = 'Puesta';
+        dekuBtn.className = 'text-xs px-3 py-1 rounded-full border border-amber-400 bg-amber-600/40 text-amber-200 font-bold transition';
+        dekuWarn.classList.remove('hidden');
+        dekuInfo.classList.add('hidden');
+      } else {
+        dekuBtn.textContent = 'Guardada';
+        dekuBtn.className = 'text-xs px-3 py-1 rounded-full border border-brass-700/60 bg-leather-950 text-brass-400 font-semibold transition';
+        dekuWarn.classList.add('hidden');
+        dekuInfo.classList.remove('hidden');
+      }
+
+      // Oro y Notas
+      document.getElementById('gold-input').value = state.gold;
+      document.getElementById('session-notes').value = state.notes;
+    }
+
+    // =========================================================================
+    // PESTAÑA 2: EL TOQUE SABO (FLAVOR INTERACTIVO)
+    // =========================================================================
+    const saboQuotes = [
+      '«Acomodas el ala de tu sombrero de copa con dos dedos y sonríes con cortesía helada: "Un caballero nunca fuerza una puerta que puede convencer para que se abra".»',
+      '«Haces girar tu bastón-estoque entre los dedos mientras escuchas el tic-tac de tu reloj de bolsillo: "Todo mecanismo tiene un diente flojo; solo hay que saber dónde mirar".»',
+      '«Das media vuelta a la llave de latón en la espalda de tu búho-araña posado en tu hombro. Sus lentes zafiro parpadean con un destello cian.»',
+      '«Te sacudes una mota de polvo imaginaria de la solapa gris: "No lo llames robo; prefiero considerarlo una redistribución con estilo".»',
+      '«Cierras de golpe la tapa de tu reloj de bolsillo: "Caballeros, me temo que se les ha acabado el tiempo".»',
+      '«Observas el sello noble de tu interlocutor con una ceja alzada: "Qué apellido tan brillante... lástima que no sirva para abrir cerraduras".»'
+    ];
+
+    const flavorActions = [
+      {
+        title: 'Estoque + Ataque Furtivo (Maestría Vex)',
+        category: 'combate',
+        tag: 'Combate · +6 · 1d8+4 + 2d6',
+        tip: 'Gesto: Desenvaina el estoque del bastón con un chasquido seco y mantén la postura de esgrima noble.',
+        tiers: {
+          fail: 'Tu estocada elegante resbala sobre la coraza enemiga con un chirrido metálico. Retrocedes medio paso, giras la muñeca para recuperar la guardia y murmuras un "Qué falta de modales" sin perder la compostura.',
+          narrow: 'La punta del estoque encuentra un hueco mínimo en su defensa. No es tu golpe más vistoso, pero el roce basta para desequilibrarlo y dejarlo expuesto a tu siguiente finta (Vex).',
+          great: 'Como un relojero ajustando un resorte, deslizas la hoja justo por la juntura de su armadura. Un golpe limpio, silencioso y quirúrgico que lo deja tambaleándose y completamente abierto para el remate.',
+          crit: 'El tiempo parece detenerse. Fintas a la altura de los ojos, giras sobre el talón y clavas el estoque en el punto exacto donde el enemigo ni siquiera sabía que era vulnerable. Retiras la hoja sin mancharte el puño de la camisa.'
+        }
+      },
+      {
+        title: 'Daga (Maestría Nick) / Esconderse (Sigilo +8)',
+        category: 'combate',
+        tag: 'Combate / Sigilo · CD 15 Invisible',
+        tip: 'Gesto: Usa el movimiento del brazo para desviar la mirada mientras te deslizas tras una columna.',
+        tiers: {
+          fail: 'El lanzamiento de la daga roza una farola o tu bota cruje sobre una losa suelta. Te ajustas el sombrero con calma fingida, como si simplemente estuvieras paseando por allí.',
+          narrow: 'Sueltas la daga en un destello rápido y te encoges tras la sombra de un barril justo antes de que el guardia gire la cabeza. Contienes la respiración un segundo: ha colado.',
+          great: 'La daga vuela como extensión de tu ataque principal y, antes de que el enemigo mire de dónde vino, ya te has fundido con la penumbra como humo gris. Eres completamente invisible.',
+          crit: 'Dos golpes en un solo latido y un silencio absoluto. Cuando el objetivo parpadea, solo queda el eco de un chasquido metálico y el sombrero de copa que juraría haber visto hace un segundo ya no existe.'
+        }
+      },
+      {
+        title: 'Abrir Cerraduras / Desactivar Trampas (H. Ladrón)',
+        category: 'infiltracion',
+        tag: 'Infiltración · +6 (+10 con Lente)',
+        tip: 'Gesto: Escucha los clics del mecanismo con la cabeza ligeramente inclinada, como afinando un instrumento.',
+        tiers: {
+          fail: 'Un pasador rebelde se atasca con un "clac" demasiado seco. Retiras la ganzúa antes de partirla y frunces el ceño: "Artesanía barata... o demasiado buena".',
+          narrow: 'Tras un par de intentos tensos y un giro milimétrico de muñeca, el último perno cede con un suspiro metálico. La cerradura se abre justo a tiempo.',
+          great: 'Tres toques suaves, un giro limpio y el cerrojo se desliza como mantequilla. Dejas la trampa desarmada con tanta delicadeza que parece intacta desde fuera.',
+          crit: 'Ni siquiera necesitas mirar la cerradura: escuchas el ritmo interno de los muelles, encajas la tensión perfecta y la puerta cede en un segundo sin emitir ni un susurro.'
+        }
+      },
+      {
+        title: 'Sabotaje Mecánico / Improvisar (H. Manitas)',
+        category: 'infiltracion',
+        tag: 'Sabotaje · +6 (+8 con Lente)',
+        tip: 'Gesto: Saca un pequeño destornillador de latón del bolsillo interior del chaleco.',
+        tiers: {
+          fail: 'El engranaje improvisado salta con un "boing" inoportuno y rueda por el suelo. Lo pisas disimuladamente con la bota y decides que el plan B siempre fue mejor.',
+          narrow: 'Atas el resorte con un trozo de alambre y rezas a la física. El mecanismo aguanta lo justo para cumplir su función antes de desmontarse en mil piezas.',
+          great: 'Aflojas exactamente el perno clave del eje o ensamblas un señuelo diminuto que funciona con precisión suiza. Nadie sospechará que hubo mano humana detrás del "accidente".',
+          crit: 'Una obra de arte del sabotaje: el mecanismo no solo falla en el momento exacto que querías, sino que provoca una reacción en cadena digna de un relojero maestro.'
+        }
+      },
+      {
+        title: 'Juego de Manos (+8) / Plantar Pruebas / Robar',
+        category: 'infiltracion',
+        tag: 'Infiltración · Pericia +8',
+        tip: 'Gesto: Acompaña el robo con una disculpa cortés o un leve roce en el hombro.',
+        tiers: {
+          fail: 'El objeto se engancha ligeramente en el forro del bolsillo ajeno. Sueltas de inmediato, sonríes y finges haberle quitado una pelusa de la chaqueta para salvar la situación.',
+          narrow: 'Tus dedos rozan el llavero en el último instante; notas el peso en tu palma justo cuando el objetivo se aparta. Un poco más y te pillan.',
+          great: 'Un choque "accidental", una reverencia elegante y, mientras te disculpas con educación impecable, sus llaves ya descansan en el bolsillo interior de tu traje gris.',
+          crit: 'No solo le quitas el objeto sin que note el cambio de peso, sino que le dejas una nota burlona o una prueba incriminatoria en su lugar antes de despedirte con un toque de sombrero.'
+        }
+      },
+      {
+        title: 'Engaño (+4) / Persuasión (+4) / Influenciar',
+        category: 'social',
+        tag: 'Social · Etiqueta y Labia',
+        tip: 'Gesto: Mantén la mirada firme, postura recta y tono de quien está acostumbrado a dar órdenes.',
+        tiers: {
+          fail: 'Tu interlocutor entrecierra los ojos; hay un detalle en tu historia que no le cuadra. Mantienes la sonrisa imperturbable y cambias de tema con elegancia antes de cavar más hondo.',
+          narrow: 'Duda durante un par de segundos eternos, pero tu porte aristocrático inclina la balanza. Acepta a regañadientes, aunque te vigilará de reojo.',
+          great: 'Hablas con la seguridad serena de quien pertenece a los salones más exclusivos. Tu interlocutor no solo te cree, sino que siente que hacerte ese favor es lo más razonable del mundo.',
+          crit: 'Una clase magistral de teatro: tu tono, tu lenguaje corporal y tus palabras encajan tan bien que el objetivo acaba ofreciéndote información extra o abriéndote la puerta con una reverencia.'
+        }
+      },
+      {
+        title: 'Investigación (+4) con Autómata (Lente de Precisión)',
+        category: 'infiltracion',
+        tag: 'Exploración · +6 con Ventaja',
+        tip: 'Gesto: El búho-araña baja por tu brazo y proyecta un haz cian tenue sobre la superficie.',
+        tiers: {
+          fail: 'Examinas las marcas con lupa y el autómata gira su cabeza con un zumbido confuso. Hay demasiadas pistas mezcladas y la conclusión se te escapa por ahora.',
+          narrow: 'Entre polvo y arañazos, la lente de zafiro de tu familiar capta un brillo metálico. No tienes el cuadro completo, pero sí el hilo del que empezar a tirar.',
+          great: 'Mientras tu autómata escanea las juntas desde el techo, conectas los detalles al instante: detectas el mecanismo oculto, el patrón de desgaste y exactamente cómo activarlo.',
+          crit: 'Reconstruyes la escena como si hubieras estado allí. En segundos sabes quién manipuló el lugar, qué herramienta usó y dónde dejó el compartimento secreto.'
+        }
+      },
+      {
+        title: 'Mano de Mago Invisible / Ilusión Menor',
+        category: 'magia',
+        tag: 'Trucos · 30 ft · Sigilo Arcano',
+        tip: 'Gesto: Un leve movimiento de dedos oculto tras la espalda o el bastón, con un destello cian fugaz.',
+        tiers: {
+          fail: 'La ilusión parpadea ligeramente o la mano invisible roza una copa haciendo tintinear el cristal. Disimulas mirando hacia otro lado con aire inocente.',
+          narrow: 'El sonido de pasos ilusorios suena un poco seco, pero basta para que el guardia se gire un momento y te regale la ventana que necesitabas.',
+          great: 'Con un giro imperceptible de muñeca, tu mano invisible desliza el cerrojo al otro lado de la sala mientras una caja ilusoria perfecta te cubre la retirada.',
+          crit: 'Sin mover un músculo visible, orquestas una distracción impecable: la voz ilusoria suena idéntica a la del capitán y tu mano espectral limpia la mesa antes de que nadie parpadee.'
+        }
+      },
+      {
+        title: 'True Strike (2024) / Escudo (+5 CA) / Salto',
+        category: 'magia',
+        tag: 'Magia Táctica · Cian Arcano',
+        tip: 'Gesto: Runas cian que recorren la hoja del estoque o forman un engranaje de fuerza en el aire.',
+        tiers: {
+          fail: 'El destello arcano se disipa un instante antes de conectar o aterrizas de tu salto con un traspié poco digno, salvando el sombrero en el último segundo.',
+          narrow: 'El engranaje de fuerza de tu Escudo chisporrotea al desviar el golpe por milímetros, o tu estocada radiante alcanza el borde de su defensa.',
+          great: 'Una barrera geométrica de runas cian detiene el golpe con un sonido cristalino, o tu salto te eleva con gracia felina directo a la cornisa superior.',
+          crit: 'El estoque arde con luz azulada y precisión matemática: atraviesa la guardia enemiga como si fuera humo mientras los engranajes arcanos giran alrededor de tu silueta.'
+        }
+      },
+      {
+        title: 'Hechizar Persona / Fruta Copia-Copia',
+        category: 'social',
+        tag: 'Engaño Arcano · CD 12 / 2 Rostros',
+        tip: 'Gesto: Te tocas la mejilla con la palma; el cambio fluye como tinta y relojería.',
+        tiers: {
+          fail: 'El objetivo sacude la cabeza, resistiendo el influjo de tu mirada, o un tic tuyo delata momentáneamente que ese rostro prestado no te sienta del todo natural.',
+          narrow: 'El disfraz aguanta el escrutinio cercano por los pelos y tu sonrisa encantadora logra suavizar la desconfianza inicial del objetivo.',
+          great: 'Al tocar tu mejilla, tu voz, tu postura y tu atuendo se transforman al milímetro. Te diriges a él como un viejo amigo y baja la guardia por completo.',
+          crit: 'Eres indistinguible del original hasta en la forma de respirar. El objetivo te confía sus secretos con una sonrisa cálida... y para cuando pasen 55 minutos, tú ya estarás muy lejos.'
+        }
+      },
+      {
+        title: 'Máscara Deku (Planeo Flor / Burbuja de Savia)',
+        category: 'magia',
+        tag: 'Reliquia · Pequeño · ⚠ Fuego x2',
+        tip: 'Gesto: La máscara de madera cruje suavemente; un toque surrealista frente a tu elegancia habitual.',
+        tiers: {
+          fail: 'La burbuja de savia estalla demasiado pronto en un pegote inofensivo o una ráfaga lateral desvía tu planeo hacia un arbusto.',
+          narrow: 'Te lanzas al vacío con el estómago encogido, pero los pétalos se abren a tiempo para amortiguar la caída con un aterrizaje algo aparatoso.',
+          great: 'Planeas silenciosamente entre tejados como una hoja llevada por la brisa nocturna, o disparas una esfera de savia densa que golpea con fuerza seca.',
+          crit: 'Desciendes desde las alturas con la elegancia de un acróbata feérico, aterrizando sin hacer ruido justo detrás del objetivo antes de volver a guardar la máscara.'
+        }
+      },
+      {
+        title: 'Reloj de Bolsillo + Moneda de Retorno',
+        category: 'infiltracion',
+        tag: 'Relojería · Señuelo / Espejo ≤30 ft',
+        tip: 'Gesto: Chasquea los dedos dentro del bolsillo cuando la moneda regrese con el reloj.',
+        tiers: {
+          fail: 'La campanilla suena un segundo antes de lo previsto o el reflejo de la tapa-espejo te deslumbra ligeramente. Cierras el reloj con un gesto seco.',
+          narrow: 'El guardia se gira justo hacia el tintineo del reloj y, en el último segundo antes de que lo recoja, sientes el tirón de la moneda devolviéndotelo a la palma.',
+          great: 'Consultas "la hora" mientras vigilas el pasillo por la tapa pulida, lanzas el señuelo con Mano de Mago y recuperas el reloj en tu bolsillo sin dejar rastro.',
+          crit: 'Pura firma de Sabotage: el guardia investiga el tic-tac fantasma en la esquina vacía mientras tú ya has cruzado la sala con el reloj de latón de vuelta en tu chaleco.'
+        }
+      }
+    ];
+
+    function nextSaboQuote() {
+      state.quoteIndex = (state.quoteIndex + 1) % saboQuotes.length;
+      saveState();
+      document.getElementById('sabo-quote-display').textContent = saboQuotes[state.quoteIndex];
+    }
+
+    function setFlavorTier(tier) {
+      state.flavorTier = tier;
+      saveState();
+      renderFlavor();
+    }
+
+    function setFlavorCategory(cat) {
+      state.flavorCategory = cat;
+      saveState();
+      renderFlavor();
+    }
+
+    function renderFlavor() {
+      document.getElementById('sabo-quote-display').textContent = saboQuotes[state.quoteIndex];
+
+      // Estilo botones de rango
+      const tierStyles = {
+        fail: 'border-red-400 bg-crimson-900/70 shadow-md',
+        narrow: 'border-amber-400 bg-amber-950/70 shadow-md',
+        great: 'border-brass-400 bg-brass-700/35 shadow-md',
+        crit: 'border-arcane-400 bg-arcane-900/60 arcane-glow'
+      };
+
+      ['fail', 'narrow', 'great', 'crit'].forEach(t => {
+        const btn = document.getElementById(`tier-${t}`);
+        btn.className = `tier-btn p-3 rounded-xl border text-left transition-all ${
+          state.flavorTier === t
+            ? tierStyles[t]
+            : 'border-brass-700/40 bg-leather-950/70 hover:bg-leather-800/80 opacity-75 hover:opacity-100'
+        }`;
+      });
+
+      // Estilo botones de categoría
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === state.flavorCategory;
+        btn.className = active
+          ? 'cat-btn px-3 py-1 rounded-full text-xs font-display font-bold border border-brass-400 bg-brass-600/30 text-brass-300 transition'
+          : 'cat-btn px-3 py-1 rounded-full text-xs font-display font-semibold border border-brass-700/50 bg-leather-950 text-brass-300/60 hover:text-brass-300 transition';
+      });
+
+      // Renderizar tarjetas filtradas
+      const grid = document.getElementById('flavor-cards-grid');
+      const filtered = state.flavorCategory === 'all'
+        ? flavorActions
+        : flavorActions.filter(a => a.category === state.flavorCategory);
+
+      grid.innerHTML = filtered.map(action => `
+        <div class="brass-card rounded-xl p-5 flex flex-col justify-between space-y-3 fade-in">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="font-display text-sm sm:text-base font-bold text-brass-400">${action.title}</h3>
+              <span class="shrink-0 text-[11px] px-2 py-0.5 rounded bg-leather-950 border border-brass-700/50 text-arcane-300 font-semibold">${action.tag}</span>
+            </div>
+            <p class="text-base text-[#ede3d2] leading-relaxed">${action.tiers[state.flavorTier]}</p>
+          </div>
+          <div class="pt-2 border-t border-brass-700/40 text-xs text-brass-300/75 italic">
+            ✦ ${action.tip}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS PARA INPUTS EDITABLES
+    // =========================================================================
+    document.getElementById('temp-hp-input').addEventListener('input', e => {
+      state.tempHp = Math.max(0, parseInt(e.target.value, 10) || 0);
+      saveState();
+    });
+
+    document.getElementById('face-right').addEventListener('input', e => {
+      state.faceRight = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('face-left').addEventListener('input', e => {
+      state.faceLeft = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('gold-input').addEventListener('input', e => {
+      state.gold = Math.max(0, parseInt(e.target.value, 10) || 0);
+      saveState();
+    });
+
+    document.getElementById('session-notes').addEventListener('input', e => {
+      state.notes = e.target.value;
+      saveState();
+    });
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      switchMainTab(state.activeTab);
+      switchChapter(state.activeChapter);
+      renderTactical();
+      renderFlavor();
+    });
+  </script>
+</body>
+</html>

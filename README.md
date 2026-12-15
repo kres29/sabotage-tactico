@@ -10,6 +10,18 @@ Repositorio con todo el ecosistema de mesa (digital e imprimible) para **Sébast
 
 ---
 
+## Ficha de estado
+
+| Campo | Detalle |
+| :--- | :--- |
+| **Objetivo** | Kit digital e imprimible para personaje de D&D 5.5e (*Sébastien Montblanc «Sabotage»*, Pícaro Embaucador Arcano Nivel 4) más *skills* reutilizables para la campaña. |
+| **Estado actual** | Publicado y en uso en mesa (Nivel 4 completo: panel táctico web, EPUB, cuadernillos A5 y *skills*) · Actualizado `2026-12-15` |
+| **Despliegue y puerto** | Web estática en GitHub Pages (`https://kres29.github.io/sabotage-tactico/`), sin servidor ni puerto local. |
+| **Stack y datos** | HTML/CSS/JS autocontenido (`index.html`) con persistencia en `localStorage`, PDFs A5, EPUB y *skills* Markdown. |
+| **Pendiente / Próximos pasos** | Actualizar panel interactivo, Cuadernillo B y ficha cuando el personaje suba a Nivel 5. |
+
+---
+
 ## 📦 Contenido del repositorio
 
 | Recurso | Archivo | Descripción |
